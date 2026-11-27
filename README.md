@@ -115,7 +115,7 @@ Then configure the available options in your `home.nix`:
 
 ## Related Repositories
 
-- [DivitMittal/OS-nixCfg](https://github.com/DivitMittal/OS-nixCfg): NixOS/nix-darwin/home-manager configurations that consume this flake and provide `customLib`
+- [DivitMittal/infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg): NixOS/nix-darwin/home-manager configurations that consume this flake and provide `customLib`
 - [HeitorAugustoLN/betterfox-nix](https://github.com/HeitorAugustoLN/betterfox-nix): Nix module generating Betterfox `user.js`
 - [yokoffing/Betterfox](https://github.com/yokoffing/Betterfox): Upstream performance and privacy preferences
 - [bandithedoge/nixpkgs-firefox-darwin](https://github.com/bandithedoge/nixpkgs-firefox-darwin): Native Firefox binaries for macOS

@@ -93,6 +93,6 @@ Platform-specific handling:
 
 ### External Dependencies
 
-- **OS-nixCfg**: Provides custom library functions via `customLib.scanPaths`
+- **infra-nixCfg**: Provides custom library functions via `customLib.scanPaths`
 - **fx-autoconfig**: Enables userChrome.css and autoconfig.js loading
 - **fx-csshacks**: Source of CSS customizations for Firefox UI
