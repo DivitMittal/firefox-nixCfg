@@ -11,6 +11,9 @@
           "flake.nix"
           "flake.lock"
           "flake/**"
+          "config/**"
+          "modules/**"
+          ".github/workflows/flake-check.yml"
         ];
       };
       pull_request = push;
