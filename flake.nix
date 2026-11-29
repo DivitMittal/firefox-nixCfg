@@ -49,6 +49,10 @@
       };
     };
     import-tree.url = "github:vic/import-tree";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     ## Firefox
     betterfox-nix = {
       url = "github:heitoraugustoln/betterfox-nix";
