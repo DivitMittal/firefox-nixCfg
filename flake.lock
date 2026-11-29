@@ -262,6 +262,7 @@
       "original": {
         "owner": "jacobbrugh",
         "repo": "nix-win",
+        "rev": "2507b659e15e84f5ac3b48396042e46a766b6634",
         "type": "github"
       }
     },

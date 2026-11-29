@@ -15,6 +15,10 @@
             name = "Run nix flake check";
             run = "nix -vL flake check --impure --all-systems --no-build";
           }
+          {
+            name = "Build and check the Windows Firefox bundle";
+            run = "nix -vL build .#checks.x86_64-linux.win-files";
+          }
         ];
     };
   };

@@ -56,7 +56,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-win = {
-      url = "github:jacobbrugh/nix-win";
+      # The module targets the win.* API at this revision.
+      url = "github:jacobbrugh/nix-win/2507b659e15e84f5ac3b48396042e46a766b6634";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ## Firefox

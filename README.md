@@ -115,18 +115,22 @@ Then configure the available options in your `home.nix`:
 
 ### Windows (nix-win)
 
-The same configuration deploys to Windows through [nix-win](https://github.com/jacobbrugh/nix-win), evaluated on any Linux machine (WSL included). `winModules.default` evaluates the home-manager module above internally, so Windows gets the identical Betterfox `user.js`, search engines, `userChrome`/`userContent`, fx-autoconfig scripts and enterprise policies:
+`winModules.default` reuses the Home Manager profile for Betterfox preferences, search engines, `userChrome`/`userContent`, fx-autoconfig scripts, and enterprise policies. The browser itself is a native Windows install. Tridactyl native messaging and WebHID services are not deployed on Windows.
+
+In your own flake, add `firefox-nixCfg.url = "github:DivitMittal/firefox-nixCfg";` and set `nix-win.follows = "firefox-nixCfg/nix-win";` in `inputs` to use the compatible `win.*` API. Then add this to your outputs:
 
 ```nix
 winConfigurations.my-pc = nix-win.lib.winSystem {
-  pkgs = nixpkgs.legacyPackages.x86_64-linux;
+  pkgs = nixpkgs.legacyPackages.x86_64-linux; # use aarch64-linux on an ARM Linux builder
   modules = [
     firefox-nixCfg.winModules.default
     {
       programs.firefox-nixCfg = {
         enable = true;
         # installWithScoop = true;          # default: scoop extras/firefox
-        # installDir = "C:\\Program Files\\Mozilla Firefox"; # PowerShell expr
+        # installWithScoop = false;        # use an existing install instead
+        # installDir = "C:\\Program Files\\Mozilla Firefox";
+        # profileDir = "C:\\Users\\alice\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\xyz.default-release";
         # homeModules = [ { programs.firefox.profiles.custom-default.settings."foo" = 1; } ];
         # extraPolicies = { };
       };
@@ -135,7 +139,28 @@ winConfigurations.my-pc = nix-win.lib.winSystem {
 };
 ```
 
-Profiles land in `%APPDATA%\Mozilla\Firefox\Profiles\custom-default` (registered via `profiles.ini`). fx-autoconfig's `config.js` and `distribution\policies.json` are copied into the install directory during activation. `winConfigurations.default` is a ready-made example.
+Run activation as the target Windows user with Firefox closed. Install Scoop first if using the default setup. The module targets an existing `custom-default` profile, falling back to Scoop's persistent profile. For other profiles, find the **Root Directory** in `about:profiles` and set `profileDir`. Activation does not change the default profile or rewrite `profiles.ini`, but it does overwrite managed files such as `user.js`, `search.json.mozlz4`, and `distribution\policies.json`. Back up any local versions you want to keep. For a system-wide Firefox install, the deployment account needs write access to the installation directory. Reapply after browser updates if they replace the fx-autoconfig files.
+
+- **From WSL:** Run the pinned nix-win PowerShell CLI from Windows with `switch -FlakeAttr winConfigurations.my-pc` (or `winConfigurations.default` for the ready-made config in this repo).
+- **From another Linux machine:** Build and archive the Firefox-only bundle, then transfer `firefox-win.tar` to Windows. No `infra-nixCfg` checkout or Windows-side Nix is needed.
+
+  ```sh
+  nix build .#winConfigurations.default.config.system.build.toplevel
+  tar -chf firefox-win.tar -C result .
+  ```
+
+  In PowerShell as the target user, assuming `firefox-win.tar` is in the current directory:
+
+  ```powershell
+  $bundle = Join-Path $PWD.Path 'firefox-win'
+  New-Item -ItemType Directory -Path $bundle -Force | Out-Null
+  tar.exe -xf firefox-win.tar -C $bundle
+  $share = Join-Path $env:USERPROFILE '.local\share'
+  New-Item -ItemType Directory -Path $share -Force | Out-Null
+  Copy-Item -LiteralPath (Join-Path $bundle 'home\.local\share\firefox-nixCfg') -Destination $share -Recurse -Force
+  $env:NIX_WIN_STORE_PATH = $bundle
+  & (Join-Path $bundle 'activate.ps1')
+  ```
 
 ## Related Repositories
 

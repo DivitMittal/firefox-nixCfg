@@ -5,6 +5,7 @@
   ...
 }: let
   profileName = "custom-default";
+  svgIcon = file: "data:image/svg+xml,${lib.escapeURL (builtins.readFile file)}";
   profiles = {
     clean-profile = {
       id = 0;
@@ -115,8 +116,7 @@
           # how wisprflow.ai wires these services, so typing in the URL bar
           # opens a fresh chat pre-filled with the search terms. ChatGPT uses
           # its canonical chatgpt.com domain (chat.openai.com redirects here).
-          # Icons are Simple Icons (CC0) brand marks vendored under ./icons so
-          # they resolve to local store paths with no runtime network fetch.
+          # Embed vendored Simple Icons (CC0) so the search file is portable.
           "ChatGPT" = {
             urls = [
               {
@@ -129,7 +129,7 @@
                 ];
               }
             ];
-            icon = "${./icons/chatgpt.svg}";
+            icon = svgIcon ./icons/chatgpt.svg;
             definedAliases = ["@cg"];
           };
 
@@ -145,7 +145,7 @@
                 ];
               }
             ];
-            icon = "${./icons/claude.svg}";
+            icon = svgIcon ./icons/claude.svg;
             definedAliases = ["@cl"];
           };
 
@@ -161,7 +161,7 @@
                 ];
               }
             ];
-            icon = "${./icons/perplexity.svg}";
+            icon = svgIcon ./icons/perplexity.svg;
             definedAliases = ["@p"];
           };
 
@@ -180,7 +180,7 @@
                 ];
               }
             ];
-            icon = "${./icons/gemini.svg}";
+            icon = svgIcon ./icons/gemini.svg;
             definedAliases = ["@ge"];
           };
 
@@ -198,7 +198,7 @@
                 ];
               }
             ];
-            icon = "${./icons/grok.svg}";
+            icon = svgIcon ./icons/grok.svg;
             definedAliases = ["@gr"];
           };
 

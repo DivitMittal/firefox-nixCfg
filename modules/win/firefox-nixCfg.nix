@@ -3,13 +3,9 @@
 ## Single source of truth: rather than re-implementing the profile, this
 ## evaluates the *same* home-manager module (`homeManagerModules.default`)
 ## internally and lifts out what it generates (Betterfox user.js, search
-## engines, userChrome/userContent, fx-autoconfig chrome/ tree, profiles.ini,
-## enterprise policies). Those are re-targeted at the Windows layout:
-##
-##   %APPDATA%\Mozilla\Firefox\profiles.ini
-##   %APPDATA%\Mozilla\Firefox\Profiles\custom-default\{user.js,chrome\,...}
-##   <installDir>\{config.js,defaults\pref\config-prefs.js}   (fx-autoconfig)
-##   <installDir>\distribution\policies.json                  (policies)
+## engines, userChrome/userContent, fx-autoconfig chrome/ tree and enterprise
+## policies). Activation copies the staged files without changing Firefox's
+## profile registrations or default profile selection.
 ##
 ## Evaluation happens on Linux (e.g. WSL, or any Linux box running nix-win),
 ## so anyone can deploy this config to a Windows machine.
@@ -33,8 +29,6 @@
     modules =
       [
         firefox-nixCfg.homeManagerModules.default
-        ## config/home/stylix.nix references `stylix.*`; stub it when absent.
-        {options.stylix = mkOption {type = types.anything;};}
         {
           home = {
             username = "nix-win";
@@ -49,6 +43,8 @@
           ## Lay the profiles out the way Windows Firefox does.
           programs.firefox = {
             configPath = lib.mkForce rootRel;
+            # Do not embed a Unix store path in Windows search metadata.
+            profiles.custom-default.search.engines."Nix Packages".icon = lib.mkForce "https://search.nixos.org/favicon.png";
             profiles = {
               custom-default.path = lib.mkForce "Profiles/custom-default";
               clean-profile.path = lib.mkForce "Profiles/clean-profile";
@@ -62,7 +58,7 @@
 
   ## Every enabled home.file under the Firefox config path, with recursive
   ## directory sources expanded into individual files (win.files is per-file).
-  prefix = "${rootRel}/";
+  prefix = "${rootRel}/Profiles/custom-default/";
   ffFiles = lib.filterAttrs (_: f: f.enable && lib.hasPrefix prefix f.target && !(lib.hasSuffix "/.keep" f.target)) hmCfg.home.file;
   expand = f: let
     rel = lib.removePrefix prefix f.target;
@@ -107,10 +103,19 @@ in {
 
     installDir = mkOption {
       type = types.str;
-      default = "$env:USERPROFILE\\scoop\\apps\\firefox\\current";
+      default = "";
       description = ''
-        Firefox installation directory, as a PowerShell expression. fx-autoconfig
-        (config.js, defaults\pref) and distribution\policies.json go here.
+        Absolute Windows Firefox installation path. Empty uses the target
+        user's Scoop installation.
+      '';
+    };
+
+    profileDir = mkOption {
+      type = types.str;
+      default = "";
+      description = ''
+        Absolute path to an existing Windows Firefox profile. Empty uses a
+        unique custom-default profile or falls back to the Scoop profile.
       '';
     };
 
@@ -140,9 +145,9 @@ in {
 
     win.files =
       lib.mapAttrs' (rel: source:
-        lib.nameValuePair "${rootRel}/${rel}" {
+        lib.nameValuePair "${stageRel}/profile/${rel}" {
           inherit source;
-          targetRoot = "appdata-roaming";
+          lineEnding = "lf";
         })
       profileFiles
       ## Program-dir files can't be placed by win.files (no install-dir root),
@@ -156,18 +161,37 @@ in {
     win.activationScripts.firefox-nixCfg = {
       deps = ["files" "scoop"];
       text = ''
-        Write-Host "firefox-nixCfg: deploying Firefox program files..." -ForegroundColor Cyan
-        $ffStage = Join-Path $env:USERPROFILE "${lib.replaceStrings ["/"] ["\\"] stageRel}\program"
-        $ffInstall = "${cfg.installDir}"
-        if (Test-Path (Join-Path $ffInstall "firefox.exe")) {
-            Copy-Item -Path (Join-Path $ffStage "*") -Destination $ffInstall -Recurse -Force
-        } else {
-            Write-Warning "firefox-nixCfg: firefox.exe not found in $ffInstall, skipping program files."
+        & {
+            $ffStage = Join-Path $env:USERPROFILE '${lib.replaceStrings ["/"] ["\\"] stageRel}'
+            $scoopRoot = $env:SCOOP
+            if (-not $scoopRoot) { $scoopRoot = Join-Path $env:USERPROFILE 'scoop' }
+            $ffInstall = '${lib.replaceStrings ["'"] ["''"] cfg.installDir}'
+            if (-not $ffInstall) { $ffInstall = Join-Path $scoopRoot 'apps\firefox\current' }
+            if (Test-Path -LiteralPath (Join-Path $ffInstall 'firefox.exe') -PathType Leaf) {
+                Copy-Item -Path (Join-Path $ffStage 'program\*') -Destination $ffInstall -Recurse -Force
+            } else {
+                Write-Warning "firefox-nixCfg: firefox.exe not found in $ffInstall, skipping program files."
+            }
+
+            $ffProfile = '${lib.replaceStrings ["'"] ["''"] cfg.profileDir}'
+            if (-not $ffProfile) {
+                $profilesRoot = Join-Path $env:APPDATA 'Mozilla\Firefox\Profiles'
+                $candidates = @(Get-ChildItem -LiteralPath $profilesRoot -Directory -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Name -eq 'custom-default' -or $_.Name -like '*.custom-default' })
+                if ($candidates.Count -gt 1) {
+                    Write-Warning 'firefox-nixCfg: multiple custom-default profiles found. Set profileDir explicitly.'
+                    return
+                }
+                $ffProfile = if ($candidates.Count -eq 1) { $candidates[0].FullName } else {
+                    Join-Path $scoopRoot 'persist\firefox\profile'
+                }
+            }
+            if (Test-Path -LiteralPath $ffProfile -PathType Container) {
+                Copy-Item -Path (Join-Path $ffStage 'profile\*') -Destination $ffProfile -Recurse -Force
+            } else {
+                Write-Warning "firefox-nixCfg: no profile found at $ffProfile. Set profileDir and redeploy."
+            }
         }
-        # installs.ini pins a per-install default profile that would override
-        # the Default=1 profile from our profiles.ini; Firefox regenerates it.
-        $ffInstalls = Join-Path $env:APPDATA "Mozilla\Firefox\installs.ini"
-        if (Test-Path $ffInstalls) { Remove-Item $ffInstalls -Force }
       '';
     };
   };
