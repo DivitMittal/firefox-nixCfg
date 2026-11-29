@@ -113,9 +113,34 @@ Then configure the available options in your `home.nix`:
 
 **macOS Support:** For macOS, this module defaults to using a pre-built Firefox binary from the [nixpkgs-firefox-darwin](https://github.com/bandithedoge/nixpkgs-firefox-darwin) overlay, ensuring a native and optimized experience.
 
+### Windows (nix-win)
+
+The same configuration deploys to Windows through [nix-win](https://github.com/jacobbrugh/nix-win), evaluated on any Linux machine (WSL included). `winModules.default` evaluates the home-manager module above internally, so Windows gets the identical Betterfox `user.js`, search engines, `userChrome`/`userContent`, fx-autoconfig scripts and enterprise policies:
+
+```nix
+winConfigurations.my-pc = nix-win.lib.winSystem {
+  pkgs = nixpkgs.legacyPackages.x86_64-linux;
+  modules = [
+    firefox-nixCfg.winModules.default
+    {
+      programs.firefox-nixCfg = {
+        enable = true;
+        # installWithScoop = true;          # default: scoop extras/firefox
+        # installDir = "C:\\Program Files\\Mozilla Firefox"; # PowerShell expr
+        # homeModules = [ { programs.firefox.profiles.custom-default.settings."foo" = 1; } ];
+        # extraPolicies = { };
+      };
+    }
+  ];
+};
+```
+
+Profiles land in `%APPDATA%\Mozilla\Firefox\Profiles\custom-default` (registered via `profiles.ini`). fx-autoconfig's `config.js` and `distribution\policies.json` are copied into the install directory during activation. `winConfigurations.default` is a ready-made example.
+
 ## Related Repositories
 
 - [DivitMittal/infra-nixCfg](https://github.com/DivitMittal/infra-nixCfg): NixOS/nix-darwin/home-manager configurations that consume this flake and provide `customLib`
+- [jacobbrugh/nix-win](https://github.com/jacobbrugh/nix-win): Declarative Windows configuration used by `winModules`
 - [HeitorAugustoLN/betterfox-nix](https://github.com/HeitorAugustoLN/betterfox-nix): Nix module generating Betterfox `user.js`
 - [yokoffing/Betterfox](https://github.com/yokoffing/Betterfox): Upstream performance and privacy preferences
 - [bandithedoge/nixpkgs-firefox-darwin](https://github.com/bandithedoge/nixpkgs-firefox-darwin): Native Firefox binaries for macOS

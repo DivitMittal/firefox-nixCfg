@@ -24,4 +24,15 @@
       ];
     };
   };
+
+  ## nix-win (github:jacobbrugh/nix-win) module: deploys the same profile to
+  ## Windows. Evaluated on Linux (WSL or any Linux machine).
+  flake.winModules = rec {
+    firefox-nixCfg = {
+      _module.args.ffcfgInputs = inputs;
+      _module.args.firefox-nixCfg = self;
+      imports = [./win/firefox-nixCfg.nix];
+    };
+    default = firefox-nixCfg;
+  };
 }

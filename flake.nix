@@ -49,6 +49,16 @@
       };
     };
     import-tree.url = "github:vic/import-tree";
+    ## Used by the nix-win module (modules/win) to evaluate the shared
+    ## home-manager profile and re-target it at Windows.
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nix-win = {
+      url = "github:jacobbrugh/nix-win";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     ## Firefox
     betterfox-nix = {
       url = "github:heitoraugustoln/betterfox-nix";
