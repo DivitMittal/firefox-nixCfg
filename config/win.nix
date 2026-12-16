@@ -31,6 +31,7 @@
           test -s "$stage/profile/search.json.mozlz4"
           test -s "$stage/profile/chrome/userChrome.css"
           test -s "$stage/profile/chrome/utils/boot.sys.mjs"
+          test -s "$stage/profile/extensions/uBlock0@raymondhill.net.xpi"
           test -s "$stage/program/config.js"
           test -s "$stage/program/defaults/pref/config-prefs.js"
           test -s "$stage/program/distribution/policies.json"
