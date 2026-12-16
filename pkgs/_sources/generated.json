@@ -1,7 +1,7 @@
 {
     "webhid-for-firefox": {
         "cargoLock": null,
-        "date": "2026-11-17",
+        "date": "2026-12-08",
         "extract": null,
         "name": "webhid-for-firefox",
         "passthru": null,
@@ -13,11 +13,11 @@
             "name": null,
             "owner": "Sainan",
             "repo": "WebHID-for-Firefox",
-            "rev": "e169f6dabc60d25ac19f549d1eca604b7178a51b",
-            "sha256": "sha256-nMg+lWL2tamaQjohSRN7V8dHQRRjw+ozrUJjDSGy0Rc=",
+            "rev": "7244ab3104971bb16eb4734f850d3af066510a4b",
+            "sha256": "sha256-bAbtDlJWpbkFTFAfgWUA3s+5HoZnWcNBLGK9JdRCKXw=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "e169f6dabc60d25ac19f549d1eca604b7178a51b"
+        "version": "7244ab3104971bb16eb4734f850d3af066510a4b"
     }
 }
