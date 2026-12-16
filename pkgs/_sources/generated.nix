@@ -8,14 +8,14 @@
 {
   webhid-for-firefox = {
     pname = "webhid-for-firefox";
-    version = "e169f6dabc60d25ac19f549d1eca604b7178a51b";
+    version = "7244ab3104971bb16eb4734f850d3af066510a4b";
     src = fetchFromGitHub {
       owner = "Sainan";
       repo = "WebHID-for-Firefox";
-      rev = "e169f6dabc60d25ac19f549d1eca604b7178a51b";
+      rev = "7244ab3104971bb16eb4734f850d3af066510a4b";
       fetchSubmodules = true;
-      sha256 = "sha256-nMg+lWL2tamaQjohSRN7V8dHQRRjw+ozrUJjDSGy0Rc=";
+      sha256 = "sha256-bAbtDlJWpbkFTFAfgWUA3s+5HoZnWcNBLGK9JdRCKXw=";
     };
-    date = "2026-11-17";
+    date = "2026-12-08";
   };
 }
