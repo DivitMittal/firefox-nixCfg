@@ -33,6 +33,7 @@
   - [Automation](#automation)
   - [Sidebery Integration](#sidebery-integration)
   - [Tridactyl Integration](#tridactyl-integration)
+  - [Violentmonkey MCP](#violentmonkey-mcp)
 - [Flakes Usage](#flakes-usage)
 - [Related Repositories](#related-repositories)
 
@@ -74,6 +75,32 @@ For keyboard-driven power users, the configuration includes a custom theme and s
 
 ![Tridactyl Theme GIF](assets/tridactyl.gif)
 
+### Violentmonkey MCP
+
+Opt-in support for [Violentmonkey MCP](https://github.com/violentmonkey/mcp) lets MCP-capable AI agents list, read, edit, and manage your [Violentmonkey](https://violentmonkey.github.io/) userscripts.
+
+- **Packaged Server:** Builds `@violentmonkey/mcp` from its pinned npm release (`nix build .#violentmonkey-mcp`) and installs `violentmonkey-mcp` on `PATH`, so no runtime `npx`/`bunx` download is needed.
+- **MCP Registration:** Registers `programs.mcp.servers.violentmonkey` (stdio transport) and enables `programs.mcp`, writing `~/.config/mcp/mcp.json` for agents that read it.
+- **Persistent Pairing:** Stores the approved extension pairing key in `~/.local/state/violentmonkey-mcp/pairing` (mode `0600`) so reconnects survive server restarts.
+
+**Prerequisite:** Install [Violentmonkey](https://addons.mozilla.org/en-US/firefox/addon/violentmonkey/) **2.50.0 or newer** in Firefox, then enable the integration:
+
+```nix
+{
+  programs.firefox-nixCfg.enableViolentmonkeyMcp = true;
+
+  # Optional defaults (shown for reference):
+  programs.firefox-nixCfg.violentmonkeyMcp = {
+    port = 5678;                 # localhost WebSocket port
+    pairFile = "\${config.xdg.stateHome}/violentmonkey-mcp/pairing"; # null = ask every restart
+    readOnly = false;            # true = expose only read-only tools
+    # browser = "open -a Firefox {url}"; # macOS default (Linux: "firefox {url}")
+  };
+}
+```
+
+To connect, ask your agent to call `vm_status`. It returns a `https://violentmonkey.github.io/mcp_connect.html?...` link (and a `connectCommand` using `browser`). Open it in Firefox and approve the authorization page; the remaining `scripts_*` tools then become available. Tab-scoped tools (`tabs_list`, `tab_reload`, `script_logs`, etc.) additionally require granting a tab in the Violentmonkey dashboard.
+
 ## Flakes Usage
 
 Add the flake input and import `homeManagerConfigurations.default` directly into your home-manager modules list. The module is automatically imported — no extra wiring needed:
@@ -105,10 +132,11 @@ Then configure the available options in your `home.nix`:
 ## home.nix
 {
   programs.firefox-nixCfg = {
-    enableTridactyl = true;     # optional — enables Tridactyl vim keybindings
-    package = pkgs.firefox-bin; # optional — override the Firefox package
+    enableTridactyl = true;          # optional: enables Tridactyl vim keybindings
+    enableViolentmonkeyMcp = true;   # optional: registers the Violentmonkey MCP server
+    package = pkgs.firefox-bin;      # optional: override the Firefox package
     # Add-ons are declarative and pinned in pkgs/custom/firefox-addons:
-    # addons = [ ... ];         # replace the default set
+    # addons = [ ... ];              # replace the default set
     # extraAddons = with config.programs.firefox-nixCfg.availableAddons; [ ruffle mullvad ];
   };
 }
@@ -176,6 +204,7 @@ Run activation as the target Windows user with Firefox closed. Install Scoop fir
 - [bandithedoge/nixpkgs-firefox-darwin](https://github.com/bandithedoge/nixpkgs-firefox-darwin): Native Firefox binaries for macOS
 - [MrOtherGuy/fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig): Loader for `userChrome.css` and `*.uc.js` scripts
 - [MrOtherGuy/firefox-csshacks](https://github.com/MrOtherGuy/firefox-csshacks): Source of the UI CSS customizations
+- [violentmonkey/mcp](https://github.com/violentmonkey/mcp): MCP server for managing Violentmonkey userscripts
 
 ## For AI Agents
 
