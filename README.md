@@ -107,9 +107,14 @@ Then configure the available options in your `home.nix`:
   programs.firefox-nixCfg = {
     enableTridactyl = true;     # optional — enables Tridactyl vim keybindings
     package = pkgs.firefox-bin; # optional — override the Firefox package
+    # Add-ons are declarative and pinned in pkgs/custom/firefox-addons:
+    # addons = [ ... ];         # replace the default set
+    # extraAddons = with config.programs.firefox-nixCfg.availableAddons; [ ruffle mullvad ];
   };
 }
 ```
+
+Add-ons not listed are removed on the next activation, because home-manager owns the profile `extensions/` directory. Their settings and data stay in the profile.
 
 **macOS Support:** For macOS, this module defaults to using a pre-built Firefox binary from the [nixpkgs-firefox-darwin](https://github.com/bandithedoge/nixpkgs-firefox-darwin) overlay, ensuring a native and optimized experience.
 

@@ -59,7 +59,7 @@
   ## Every enabled home.file under the Firefox config path, with recursive
   ## directory sources expanded into individual files (win.files is per-file).
   prefix = "${rootRel}/Profiles/custom-default/";
-  ffFiles = lib.filterAttrs (_: f: f.enable && lib.hasPrefix prefix f.target && !(lib.hasSuffix "/.keep" f.target)) hmCfg.home.file;
+  ffFiles = lib.filterAttrs (_: f: f.enable && lib.hasPrefix prefix f.target && !(lib.hasSuffix "/.keep" f.target) && f.target != "${prefix}extensions") hmCfg.home.file;
   expand = f: let
     rel = lib.removePrefix prefix f.target;
     src = f.source;
@@ -76,7 +76,13 @@
         value = src;
       }
     ];
-  profileFiles = lib.listToAttrs (lib.concatMap expand (lib.attrValues ffFiles));
+  ## Add-on XPIs, mapped per package so no import-from-derivation is needed.
+  addonFiles = lib.listToAttrs (map (p: {
+      name = "extensions/${p.addonId}.xpi";
+      value = "${p}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${p.addonId}.xpi";
+    })
+    hmCfg.programs.firefox.profiles.custom-default.extensions.packages);
+  profileFiles = lib.listToAttrs (lib.concatMap expand (lib.attrValues ffFiles)) // addonFiles;
 
   ## `${home}` is expanded by Firefox's policy engine on every platform.
   policies =
