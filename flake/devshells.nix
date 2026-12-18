@@ -43,8 +43,9 @@ in {
           help = "Update custom package sources (pkgs/_sources/) via nvfetcher";
           command = ''
             set -euo pipefail
-            TOKEN=$(gh auth token 2>/dev/null || true)
+            TOKEN="''${GH_TOKEN:-$(gh auth token 2>/dev/null || true)}"
             if [ -n "$TOKEN" ]; then
+              umask 077
               KEYFILE=$(mktemp /tmp/nvfetcher-keys.XXXXXX.toml)
               # Remove the token even when nvfetcher fails under `set -e`
               trap 'rm -f "$KEYFILE"' EXIT
@@ -53,11 +54,13 @@ in {
               nvfetcher build \
                 -c "$PRJ_ROOT/pkgs/nvfetcher.toml" \
                 -o "$PRJ_ROOT/pkgs/_sources" \
-                --keyfile "$KEYFILE"
+                --keyfile "$KEYFILE" \
+                "$@"
             else
               nvfetcher build \
                 -c "$PRJ_ROOT/pkgs/nvfetcher.toml" \
-                -o "$PRJ_ROOT/pkgs/_sources"
+                -o "$PRJ_ROOT/pkgs/_sources" \
+                "$@"
             fi
           '';
         }

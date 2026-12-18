@@ -20,9 +20,8 @@
         ++ [
           {
             name = "Update generated package sources";
-            # nvfetcher's version checks take GitHub credentials from ~/.netrc
-            # or a keyfile, never from GH_TOKEN; without them every GitHub
-            # source counts against the unauthenticated rate limit.
+            # pkgs-update reads GH_TOKEN into a temporary nvchecker -k keyfile;
+            # keep ~/.netrc for nix-prefetch-url.
             run = ''
               umask 077
               printf 'machine github.com\nlogin x-access-token\npassword %s\n' "$GH_TOKEN" > "$HOME/.netrc"
