@@ -202,6 +202,24 @@
             definedAliases = ["@gr"];
           };
 
+          # Duck.ai exposes the prompt via ?q= on its standalone domain,
+          # mirroring the ChatGPT/Claude/Perplexity/Grok contract natively.
+          "Duck.ai" = {
+            urls = [
+              {
+                template = "https://duck.ai/";
+                params = [
+                  {
+                    name = "q";
+                    value = "{searchTerms}";
+                  }
+                ];
+              }
+            ];
+            icon = svgIcon ./icons/duckai.svg;
+            definedAliases = ["@da"];
+          };
+
           # Nix-related search engines
           "Nix Packages" = {
             urls = [
