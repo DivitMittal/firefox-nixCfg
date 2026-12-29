@@ -42,6 +42,16 @@ in {
     meta.description = "Bitwarden Password Manager";
   };
 
+  # Pairs with the native messaging host from programs.firefox-nixCfg.enableBruvtab.
+  bruvtab = mkAddon {
+    pname = "bruvtab";
+    version = "2.2.0";
+    addonId = "bruvtab_mediator@example.org";
+    url = "https://github.com/pschmitt/bruvtab/releases/download/v2.2.0/bruvtab-firefox-2.2.0.xpi";
+    hash = "sha256-n4n7XFNcsk6JPBWVchWRiGMr5l1c5z/qENfI6DNg7Dw=";
+    meta.description = "Control your browser's tabs from the terminal";
+  };
+
   canvasblocker = mkAddon {
     pname = "canvasblocker";
     version = "1.12";
