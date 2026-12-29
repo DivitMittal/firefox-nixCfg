@@ -39,10 +39,10 @@ in {
         web-search-navigator
       ];
       description = ''
-        Add-ons installed into the custom-default profile. Tridactyl and
-        WebHID are appended automatically when enableTridactyl/enableWebHID
-        are set. Extras (e.g. phantom, mullvad, ruffle) live in
-        `availableAddons`.
+        Add-ons installed into the custom-default profile. BruvTab, Tridactyl,
+        and WebHID are appended automatically when
+        enableBruvtab/enableTridactyl/enableWebHID are set. Extras (e.g.
+        phantom, mullvad, ruffle) live in `availableAddons`.
       '';
     };
     extraAddons = mkOption {
@@ -63,6 +63,7 @@ in {
       extensions.packages =
         cfg.addons
         ++ cfg.extraAddons
+        ++ optional (cfg.enableBruvtab or false) addons.bruvtab
         ++ optional cfg.enableTridactyl addons.tridactyl
         ++ optional (cfg.enableWebHID or false) addons.webhid-for-firefox;
       ## Sideloaded profile XPIs are disabled by default (scope 1); enable them.
